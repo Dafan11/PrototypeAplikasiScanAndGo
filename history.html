@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Riwayat Belanja - Scan & Go</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #E5E7EB; display: flex; justify-content: center; min-height: 100dvh; }
+    .app { width: 100%; max-width: 430px; height: 100dvh; background: #F9FAFB; display: flex; flex-direction: column; overflow: hidden; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.15); }
+    .header { background: #FFF; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E5E7EB; }
+    .back { text-decoration: none; color: #111827; font-size: 18px; font-weight: 700; padding: 2px 6px; }
+    .content { flex: 1; padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: #FFF; border-radius: 16px; padding: 16px; border: 1px solid #E5E7EB; cursor: pointer; transition: transform 0.1s ease; }
+    .card:active { transform: scale(0.98); }
+    .del { background: #FEE2E2; color: #DC2626; border: none; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; justify-content: center; align-items: flex-end; }
+    .modal-bg.open { display: flex; }
+    .modal { width: 100%; max-width: 430px; background: #FFF; border-radius: 24px 24px 0 0; padding: 20px; max-height: 85dvh; overflow-y: auto; }
+    .qr { width: 150px; height: 150px; margin: 12px auto; border: 2px solid #111827; border-radius: 14px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800; font-size: 12px; }
+    .btn { width: 100%; min-height: 46px; background: #10B981; color: #FFF; border: none; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <a class="back" href="index.html">←</a>
+      <div style="font-size:16px; font-weight:700;">Riwayat Belanja</div>
+      <button class="del" onclick="clearAll()">Hapus Semua</button>
+    </div>
+
+    <div class="content" id="list"></div>
+
+    <!-- Modal Detail Struk & Exit Pass -->
+    <div class="modal-bg" id="modal-bg" onclick="closeDetail()">
+      <div class="modal" onclick="event.stopPropagation()">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div style="font-size:16px; font-weight:800;">Detail Struk Transaksi</div>
+          <button onclick="closeDetail()" style="background:none; border:none; font-size:20px; font-weight:700; cursor:pointer;">✕</button>
+        </div>
+        <div id="modal-body"></div>
+        <button class="btn" onclick="closeDetail()">Tutup Detail</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let hist = JSON.parse(localStorage.getItem('sg_history')) || [];
+    const rp = n => 'Rp ' + n.toLocaleString('id-ID');
+
+    function openDetail(id) {
+      const h = hist.find(x => x.id === id);
+      if (!h) return;
+      document.getElementById('modal-body').innerHTML = `
+        <div style="background:#D1FAE5; color:#065F46; padding:10px; border-radius:10px; text-align:center; font-weight:800; font-size:13px; margin-bottom:12px;">✓ PEMBAYARAN LUNAS</div>
+        <div style="font-size:13px; font-weight:700;">Supermarket Rejeki - Jakarta</div>
+        <div style="font-size:11px; color:#6B7280; margin-bottom:10px;">No: #${h.id} • ${h.date}</div>
+        <div style="border-top:1px dashed #D1D5DB; border-bottom:1px dashed #D1D5DB; padding:10px 0; font-size:12px;">
+          ${h.items.map(i => `<div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>${i.name} (x${i.qty})</span><span>${rp(i.price * i.qty)}</span></div>`).join('')}
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:800; margin-top:10px;">
+          <span>Total Dibayar</span><span style="color:#059669;">${rp(h.total)}</span>
+        </div>
+        <div style="font-size:11px; color:#92400E; background:#FEF3C7; padding:6px 10px; border-radius:8px; margin-top:10px; font-weight:600;">+${h.earnedPoints || 0} Poin Loyalitas diperoleh</div>
+        <div style="text-align:center; margin-top:14px;">
+          <div class="qr">[ QR EXIT PASS ]<br>#${h.id}</div>
+          <div style="font-size:12px; font-weight:800; color:#059669;">EXIT PASS</div>
+          <div style="font-size:11px; color:#6B7280;">Tunjukkan kode QR ini di pintu keluar toko</div>
+        </div>
+      `;
+      document.getElementById('modal-bg').classList.add('open');
+    }
+
+    function closeDetail() {
+      document.getElementById('modal-bg').classList.remove('open');
+    }
+
+    function del(event, id) {
+      event.stopPropagation();
+      hist = hist.filter(h => h.id !== id);
+      localStorage.setItem('sg_history', JSON.stringify(hist));
+      render();
+    }
+
+    function clearAll() {
+      if (hist.length && confirm('Hapus seluruh riwayat transaksi?')) {
+        hist = [];
+        localStorage.setItem('sg_history', '[]');
+        render();
+      }
+    }
+
+    function render() {
+      document.getElementById('list').innerHTML = hist.length ? hist.map(h => `
+        <div class="card" onclick="openDetail('${h.id}')">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div>
+              <b style="font-size:13px;">#${h.id}</b>
+              <div style="font-size:11px; color:#6B7280;">${h.date}</div>
+            </div>
+            <button class="del" onclick="del(event, '${h.id}')">Hapus</button>
+          </div>
+          <div style="margin-top:8px; font-size:12px; color:#374151; border-top:1px solid #F3F4F6; padding-top:8px;">
+            ${h.items.length} jenis produk • Ketuk untuk lihat struk & QR ›
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:8px; font-weight:800;">
+            <span>Total</span><span style="color:#059669;">${rp(h.total)}</span>
+          </div>
+        </div>`).join('') : '<div class="card" style="text-align:center; color:#6B7280; font-size:13px; cursor:default;">Belum ada riwayat transaksi.<br>Selesaikan pembayaran di menu Scan untuk melihat riwayat di sini.</div>';
+    }
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Bantuan & Panduan - Scan & Go</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #E5E7EB; display: flex; justify-content: center; min-height: 100dvh; }
+    .app { width: 100%; max-width: 430px; height: 100dvh; background: #F9FAFB; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.15); }
+    .header { background: #FFF; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E5E7EB; }
+    .content { flex: 1; padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: #FFF; border-radius: 16px; padding: 16px; border: 1px solid #E5E7EB; }
+    .faq-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .faq-body { display: none; font-size: 12px; color: #6B7280; line-height: 1.5; margin-top: 8px; padding-top: 8px; border-top: 1px solid #F3F4F6; }
+    .faq-body.open { display: block; }
+    .del { width: 100%; background: #FEE2E2; color: #DC2626; border: none; border-radius: 10px; padding: 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn { display: flex; justify-content: center; align-items: center; width: 100%; min-height: 46px; background: #10B981; color: #FFF; border-radius: 12px; font-size: 13px; font-weight: 700; text-decoration: none; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <a href="index.html" style="text-decoration:none; color:#111827; font-size:18px; font-weight:700;">←</a>
+      <div style="font-size:16px; font-weight:700;">Bantuan & Panduan</div>
+      <span style="width:20px;"></span>
+    </div>
+
+    <div class="content">
+      <div class="card">
+        <div class="faq-head" onclick="toggleFaq(this)">
+          <span>Bagaimana cara kerja Scan & Go?</span><span>+</span>
+        </div>
+        <div class="faq-body">Pilih barang, pindai barcode di menu Scan, periksa keranjang, bayar lewat QRIS, lalu tunjukkan QR Exit Pass di pintu keluar toko tanpa perlu mengantre di kasir.</div>
+      </div>
+
+      <div class="card">
+        <div class="faq-head" onclick="toggleFaq(this)">
+          <span>Apakah data riwayat saya tersimpan?</span><span>+</span>
+        </div>
+        <div class="faq-body">Ya. Seluruh riwayat transaksi, poin loyalitas, dan perubahan katalog produk disimpan otomatis di penyimpanan lokal perangkat (<i>LocalStorage</i>) dan terhubung ke semua halaman HTML.</div>
+      </div>
+
+      <div class="card">
+        <div class="faq-head" onclick="toggleFaq(this)">
+          <span>Bagaimana cara memakai kode promo?</span><span>+</span>
+        </div>
+        <div class="faq-body">Buka menu <b>Promo Hari Ini</b> lalu tekan <b>Pakai di Keranjang</b>, atau ketik kode <b>HEMAT10</b> secara manual di halaman Keranjang Saya untuk diskon 10%.</div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px; font-weight:700; margin-bottom:8px;">Uji Coba Langsung</div>
+        <a class="btn" href="scan.html">▣ Mulai Scan Belanja</a>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px; font-weight:700; margin-bottom:8px;">Reset Data Prototipe</div>
+        <button class="del" onclick="resetAll()">Kembalikan ke Data Awal</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleFaq(el) {
+      const body = el.nextElementSibling;
+      const icon = el.querySelector('span:last-child');
+      body.classList.toggle('open');
+      icon.textContent = body.classList.contains('open') ? '−' : '+';
+    }
+
+    function resetAll() {
+      if (confirm('Reset seluruh katalog, keranjang, poin, dan riwayat ke awal?')) {
+        localStorage.clear();
+        alert('Data prototipe berhasil dikembalikan ke awal.');
+        location.href = 'index.html';
+      }
+    }
+  </script>
+</body>
+</html>

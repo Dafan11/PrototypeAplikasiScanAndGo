@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Kelola Katalog Produk - Scan & Go</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #E5E7EB; display: flex; justify-content: center; min-height: 100dvh; }
+    .app { width: 100%; max-width: 430px; height: 100dvh; background: #F9FAFB; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.15); }
+    .header { background: #FFF; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E5E7EB; }
+    .content { flex: 1; padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: #FFF; border-radius: 16px; padding: 16px; border: 1px solid #E5E7EB; }
+    .input { width: 100%; padding: 10px 12px; border: 1px solid #D1D5DB; border-radius: 10px; font-size: 13px; margin: 6px 0 10px; outline: none; }
+    .input:focus { border-color: #10B981; }
+    .btn { width: 100%; min-height: 44px; background: #10B981; color: #FFF; border: none; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #F3F4F6; gap: 8px; }
+    .row:last-child { border-bottom: none; }
+    .btn-edit { background: #FEF3C7; color: #92400E; border: none; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .btn-del { background: #FEE2E2; color: #DC2626; border: none; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <a href="index.html" style="text-decoration:none; color:#111827; font-size:18px; font-weight:700;">←</a>
+      <div style="font-size:16px; font-weight:700;">Kelola Katalog Produk</div>
+      <span style="width:20px;"></span>
+    </div>
+
+    <div class="content">
+      <div class="card">
+        <div id="form-title" style="font-size:14px; font-weight:800; margin-bottom:6px;">+ Tambah Produk Baru</div>
+        <input id="pname" class="input" placeholder="Nama Produk (cth: Susu Ultra Cokelat 250ml)" />
+        <input id="pprice" type="number" class="input" placeholder="Harga Rp (cth: 7500)" />
+        <button id="save-btn" class="btn" onclick="saveProd()">Simpan ke Katalog</button>
+        <button id="cancel-btn" onclick="cancelEdit()" style="display:none; width:100%; margin-top:8px; padding:10px; background:#F3F4F6; border:none; border-radius:10px; font-size:12px; font-weight:700; cursor:pointer;">Batal Edit</button>
+      </div>
+
+      <div class="card">
+        <div style="font-size:14px; font-weight:800; margin-bottom:8px;">Daftar Produk Tersedia (<span id="count-prod">0</span>)</div>
+        <div id="plist"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEF = [
+      { id: 1, name: 'Indomie Goreng Spesial', price: 3100 },
+      { id: 2, name: 'Teh Botol Sosro 450ml', price: 4500 },
+      { id: 3, name: 'Roti Tawar Kupas', price: 16500 },
+      { id: 4, name: 'Aqua Botol 600ml', price: 3500 }
+    ];
+    let cat = JSON.parse(localStorage.getItem('sg_catalog')) || [...DEF];
+    let editId = null;
+    const rp = n => 'Rp ' + n.toLocaleString('id-ID');
+
+    function saveProd() {
+      const n = document.getElementById('pname').value.trim();
+      const p = Number(document.getElementById('pprice').value);
+      if (!n || p <= 0) return alert('Isi nama dan harga produk dengan benar.');
+
+      if (editId !== null) {
+        const idx = cat.findIndex(x => x.id === editId);
+        if (idx !== -1) { cat[idx].name = n; cat[idx].price = p; }
+        cancelEdit();
+      } else {
+        cat.push({ id: Date.now(), name: n, price: p });
+        document.getElementById('pname').value = '';
+        document.getElementById('pprice').value = '';
+      }
+      localStorage.setItem('sg_catalog', JSON.stringify(cat));
+      render();
+    }
+
+    function startEdit(id) {
+      const item = cat.find(x => x.id === id);
+      if (!item) return;
+      editId = id;
+      document.getElementById('form-title').textContent = '✎ Edit Produk';
+      document.getElementById('pname').value = item.name;
+      document.getElementById('pprice').value = item.price;
+      document.getElementById('save-btn').textContent = 'Simpan Perubahan';
+      document.getElementById('cancel-btn').style.display = 'block';
+    }
+
+    function cancelEdit() {
+      editId = null;
+      document.getElementById('form-title').textContent = '+ Tambah Produk Baru';
+      document.getElementById('pname').value = '';
+      document.getElementById('pprice').value = '';
+      document.getElementById('save-btn').textContent = 'Simpan ke Katalog';
+      document.getElementById('cancel-btn').style.display = 'none';
+    }
+
+    function delProd(id) {
+      if (confirm('Hapus produk ini dari katalog?')) {
+        cat = cat.filter(x => x.id !== id);
+        localStorage.setItem('sg_catalog', JSON.stringify(cat));
+        if (editId === id) cancelEdit();
+        render();
+      }
+    }
+
+    function render() {
+      document.getElementById('count-prod').textContent = cat.length;
+      document.getElementById('plist').innerHTML = cat.length ? cat.map(p => `
+        <div class="row">
+          <div>
+            <div style="font-size:13px; font-weight:700;">${p.name}</div>
+            <div style="font-size:12px; color:#059669; font-weight:600;">${rp(p.price)}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-edit" onclick="startEdit(${p.id})">Edit</button>
+            <button class="btn-del" onclick="delProd(${p.id})">Hapus</button>
+          </div>
+        </div>`).join('') : '<div style="text-align:center; color:#6B7280; font-size:12px; padding:12px;">Katalog kosong.</div>';
+    }
+    render();
+  </script>
+</body>
+</html>

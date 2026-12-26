@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Pembayaran QRIS - Scan & Go</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: #E5E7EB; display: flex; justify-content: center; min-height: 100dvh; }
+    .app { width: 100%; max-width: 430px; height: 100dvh; background: #F9FAFB; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.15); }
+    .header { background: #FFF; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E5E7EB; }
+    .content { flex: 1; padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: #FFF; border-radius: 16px; padding: 16px; border: 1px solid #E5E7EB; }
+    .qr { width: 165px; height: 165px; margin: 12px auto; border: 2px dashed #10B981; border-radius: 16px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800; font-size: 13px; }
+    .bottom { background: #FFF; padding: 14px 20px 18px; border-top: 1px solid #E5E7EB; }
+    .btn { width: 100%; min-height: 50px; background: #10B981; color: #FFF; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <a href="cart.html" style="text-decoration:none; color:#111827; font-size:18px; font-weight:700;">←</a>
+      <div style="font-size:16px; font-weight:700;">Pilih Pembayaran</div>
+      <span id="timer" style="font-size:12px; color:#DC2626; font-weight:700;">04:59</span>
+    </div>
+    <div class="content">
+      <div class="card">
+        <div style="font-size:12px; color:#6B7280;">Total Tagihan</div>
+        <div id="tot" style="font-size:24px; font-weight:800; margin-top:4px;">Rp 0</div>
+      </div>
+      <div class="card" style="border:1.5px solid #10B981; background:#ECFDF5;">
+        <div style="font-size:14px; font-weight:800; color:#065F46;">✓ QRIS Instan</div>
+        <div style="font-size:11px; color:#047857;">GoPay, OVO, DANA, ShopeePay, Mobile Banking</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:13px; font-weight:700;">Pindai Kode QRIS di Bawah Ini</div>
+        <div class="qr">[ KODE QRIS ]<br>NMID: ID1020268899</div>
+        <div style="font-size:11px; color:#6B7280;">Selesaikan pembayaran sebelum waktu habis</div>
+      </div>
+    </div>
+    <div class="bottom">
+      <button class="btn" onclick="pay()">Bayar Sekarang (Simpan ke Riwayat)</button>
+    </div>
+  </div>
+  <script>
+    const cart = JSON.parse(localStorage.getItem('sg_cart')) || [];
+    const discPct = Number(localStorage.getItem('sg_discount')) || 0;
+    const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+    const total = sub - Math.round(sub * (discPct / 100));
+    document.getElementById('tot').textContent = 'Rp ' + total.toLocaleString('id-ID');
+    let t = 299;
+    setInterval(() => { if (t > 0) t--; document.getElementById('timer').textContent = String(Math.floor(t/60)).padStart(2,'0') + ':' + String(t%60).padStart(2,'0'); }, 1000);
+    function pay() {
+      if (!cart.length) return location.href = 'index.html';
+      const now = new Date();
+      const trx = {
+        id: 'SG-' + now.getFullYear() + String(now.getMonth()+1).padStart(2,'0') + String(now.getDate()).padStart(2,'0') + '-' + Math.floor(100 + Math.random()*900),
+        date: now.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }),
+        items: cart, total, earnedPoints: Math.floor(total / 1000)
+      };
+      const hist = JSON.parse(localStorage.getItem('sg_history')) || [];
+      hist.unshift(trx);
+      localStorage.setItem('sg_history', JSON.stringify(hist));
+      localStorage.setItem('sg_last_trx', JSON.stringify(trx));
+      localStorage.setItem('sg_points', String((Number(localStorage.getItem('sg_points')) || 450) + trx.earnedPoints));
+      localStorage.setItem('sg_cart', '[]');
+      localStorage.setItem('sg_discount', '0');
+      location.href = 'receipt.html';
+    }
+  </script>
+</body>
+</html>

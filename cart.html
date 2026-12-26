@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Keranjang Saya - Scan & Go</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: #E5E7EB; display: flex; justify-content: center; min-height: 100dvh; }
+    .app { width: 100%; max-width: 430px; height: 100dvh; background: #F9FAFB; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.15); }
+    .header { background: #FFF; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E5E7EB; }
+    .back { text-decoration: none; color: #111827; font-size: 18px; font-weight: 700; }
+    .content { flex: 1; padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: #FFF; border-radius: 16px; padding: 16px; border: 1px solid #E5E7EB; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #F3F4F6; }
+    .item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .qbtn { width: 28px; height: 28px; border-radius: 8px; border: none; font-weight: 800; font-size: 15px; cursor: pointer; }
+    .input { width: 100%; padding: 10px 12px; border: 1px solid #D1D5DB; border-radius: 10px; font-size: 13px; }
+    .bottom { background: #FFF; padding: 14px 20px 18px; border-top: 1px solid #E5E7EB; }
+    .btn { width: 100%; min-height: 50px; background: #10B981; color: #FFF; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .btn:disabled { background: #9CA3AF; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <a class="back" href="scan.html">←</a>
+      <div style="font-size:16px; font-weight:700;">Keranjang Saya</div>
+      <a href="scan.html" style="font-size:12px; font-weight:700; color:#059669; text-decoration:none;">+ Scan</a>
+    </div>
+    <div class="content">
+      <div class="card" id="list"></div>
+      <div class="card">
+        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Kode Promo (Opsional)</div>
+        <div style="display:flex; gap:8px;">
+          <input id="promo" class="input" placeholder="Ketik: HEMAT10" />
+          <button onclick="usePromo()" style="padding:0 16px; border-radius:10px; border:1px solid #D1D5DB; background:#FFF; font-weight:700; cursor:pointer;">Pakai</button>
+        </div>
+        <div id="pmsg" style="font-size:11px; color:#6B7280; margin-top:6px;">Gunakan kode <b>HEMAT10</b> untuk diskon 10%.</div>
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:#6B7280; margin-bottom:6px;"><span>Subtotal</span><span id="sub">Rp 0</span></div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:#6B7280; margin-bottom:10px;"><span>Diskon</span><span id="disc" style="color:#059669;">- Rp 0</span></div>
+        <div style="display:flex; justify-content:space-between; font-size:15px; font-weight:800; border-top:1px solid #E5E7EB; padding-top:10px;"><span>Total</span><span id="tot">Rp 0</span></div>
+      </div>
+    </div>
+    <div class="bottom">
+      <button id="payBtn" class="btn" onclick="location.href='payment.html'">Lanjut Pembayaran</button>
+    </div>
+  </div>
+  <script>
+    let cart = JSON.parse(localStorage.getItem('sg_cart')) || [];
+    let discPct = Number(localStorage.getItem('sg_discount')) || 0;
+    const rp = n => 'Rp ' + n.toLocaleString('id-ID');
+    function qty(id, d) {
+      const i = cart.findIndex(x => x.id === id);
+      cart[i].qty += d;
+      if (cart[i].qty <= 0) cart.splice(i, 1);
+      localStorage.setItem('sg_cart', JSON.stringify(cart));
+      render();
+    }
+    function usePromo() {
+      const c = document.getElementById('promo').value.trim().toUpperCase();
+      discPct = (c === 'HEMAT10') ? 10 : 0;
+      localStorage.setItem('sg_discount', String(discPct));
+      document.getElementById('pmsg').textContent = discPct ? '✓ Promo HEMAT10 aktif (Diskon 10%).' : 'Kode tidak valid. Coba: HEMAT10';
+      render();
+    }
+    function render() {
+      const el = document.getElementById('list');
+      el.innerHTML = cart.length ? cart.map(i => `
+        <div class="item">
+          <div><div style="font-size:13px; font-weight:700;">${i.name}</div><div style="font-size:11px; color:#6B7280;">${rp(i.price)} / pcs</div><div style="font-size:13px; font-weight:800; color:#059669;">${rp(i.price*i.qty)}</div></div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button class="qbtn" style="background:#F3F4F6;" onclick="qty(${i.id},-1)">-</button>
+            <b>${i.qty}</b>
+            <button class="qbtn" style="background:#10B981; color:#FFF;" onclick="qty(${i.id},1)">+</button>
+          </div>
+        </div>`).join('') : '<div style="text-align:center; color:#6B7280; font-size:13px; padding:20px;">Keranjang masih kosong.</div>';
+      const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const disc = Math.round(sub * (discPct / 100));
+      document.getElementById('sub').textContent = rp(sub);
+      document.getElementById('disc').textContent = '- ' + rp(disc);
+      document.getElementById('tot').textContent = rp(sub - disc);
+      document.getElementById('payBtn').disabled = cart.length === 0;
+    }
+    render();
+  </script>
+</body>
+</html>

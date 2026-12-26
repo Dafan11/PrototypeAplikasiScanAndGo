@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Promo Hari Ini - Scan & Go</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #E5E7EB; display: flex; justify-content: center; min-height: 100dvh; }
+    .app { width: 100%; max-width: 430px; height: 100dvh; background: #F9FAFB; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.15); }
+    .header { background: #FFF; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E5E7EB; }
+    .content { flex: 1; padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: #FFF; border-radius: 16px; padding: 16px; border: 1px solid #E5E7EB; }
+    .btn-sm { padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; border: none; }
+    .btn-green { background: #10B981; color: #FFF; }
+    .btn-light { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+    .bottom { background: #FFF; padding: 14px 20px 18px; border-top: 1px solid #E5E7EB; }
+    .btn { display: flex; justify-content: center; align-items: center; width: 100%; min-height: 48px; background: #10B981; color: #FFF; border-radius: 14px; font-size: 14px; font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <a href="index.html" style="text-decoration:none; color:#111827; font-size:18px; font-weight:700;">←</a>
+      <div style="font-size:16px; font-weight:700;">Promo Hari Ini</div>
+      <span style="width:20px;"></span>
+    </div>
+
+    <div class="content">
+      <div class="card" style="border-left:4px solid #10B981;">
+        <div style="font-size:15px; font-weight:800; color:#059669;">Kode: HEMAT10</div>
+        <div style="font-size:12px; color:#374151; margin:4px 0 12px;">Diskon langsung <b>10%</b> untuk semua transaksi Scan & Go hari ini tanpa minimal belanja.</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-sm btn-light" onclick="copyCode('HEMAT10', this)">Salin Kode</button>
+          <button class="btn-sm btn-green" onclick="usePromoNow()">Pakai di Keranjang</button>
+        </div>
+      </div>
+
+      <div class="card" style="border-left:4px solid #F59E0B;">
+        <div style="font-size:15px; font-weight:800; color:#92400E;">Bonus Poin Loyalitas</div>
+        <div style="font-size:12px; color:#374151; margin:4px 0 8px;">Dapatkan <b>1 Poin</b> untuk setiap kelipatan belanja Rp 1.000 melalui pembayaran QRIS.</div>
+        <div style="font-size:11px; color:#6B7280;">Otomatis aktif saat checkout.</div>
+      </div>
+
+      <div id="status-msg" style="display:none; background:#ECFDF5; color:#065F46; padding:10px 14px; border-radius:12px; font-size:12px; font-weight:700; text-align:center;"></div>
+    </div>
+
+    <div class="bottom">
+      <a class="btn" href="cart.html">Buka Keranjang Saya</a>
+    </div>
+  </div>
+
+  <script>
+    function copyCode(code, btn) {
+      navigator.clipboard?.writeText(code);
+      btn.textContent = '✓ Tersalin';
+      setTimeout(() => { btn.textContent = 'Salin Kode'; }, 1800);
+    }
+
+    function usePromoNow() {
+      localStorage.setItem('sg_discount', '10');
+      const msg = document.getElementById('status-msg');
+      msg.style.display = 'block';
+      msg.textContent = '✓ Diskon 10% (HEMAT10) berhasil diaktifkan di Keranjang!';
+      setTimeout(() => { location.href = 'cart.html'; }, 800);
+    }
+  </script>
+</body>
+</html>
